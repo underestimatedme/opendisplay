@@ -113,6 +113,7 @@ targets:
       - Mac/PortalWire.swift
       - Mac/BackgroundCursor.swift
       - Mac/CheckForUpdatesView.swift
+      - Mac/LaunchAtLogin.swift
     dependencies:
       - package: Sparkle
     info:
@@ -177,6 +178,7 @@ targets:
       - Mac/PortalSender.swift
       - Mac/PortalCapture.swift
       - Mac/BackgroundCursor.swift
+      - Mac/LaunchAtLogin.swift
       - MacReceiver/PortalVisit.swift
       - MacReceiver/PointerForwarder.swift
       - MacReceiver/KeyForwarder.swift
