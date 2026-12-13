@@ -256,7 +256,10 @@ final class SenderController: ObservableObject {
     //    migration used to mean destroying and recreating the session.
     //  - WiFi devices the user connected before (wifiRemembered) reconnect
     //    in a short window at LAUNCH only — never mid-session.
-    // `-autostart NO` disables all auto-connecting, including migrations.
+    // The "Connect automatically" switch (or `-autostart NO`) turns all of
+    // this off, including migrations. A live session's own reconnects (its
+    // grace period, waiting for a sleeping device, the Mac receiver's cable
+    // upgrade probe) are not this policy and keep running.
     private var usbDisabled = Set(UserDefaults.standard.stringArray(forKey: "usbDisabled") ?? []) {
         didSet { UserDefaults.standard.set(Array(usbDisabled), forKey: "usbDisabled") }
     }
@@ -271,16 +274,26 @@ final class SenderController: ObservableObject {
         UserDefaults.standard.dictionary(forKey: "installIDByUDID") as? [String: String] ?? [:] {
         didSet { UserDefaults.standard.set(installIDByUDID, forKey: "installIDByUDID") }
     }
-    private let autoConnectEnabled = UserDefaults.standard.object(forKey: "autostart") == nil
-        || UserDefaults.standard.bool(forKey: "autostart")
+    @Published var connectsAutomatically = AutoConnectPreference().enabled {
+        didSet {
+            guard connectsAutomatically != oldValue else { return }
+            AutoConnectPreference().enabled = connectsAutomatically
+            Log.info("auto-connect turned \(connectsAutomatically ? "on" : "off")")
+            if connectsAutomatically { rearmAutoConnect() }
+        }
+    }
+    /// Launched with `-autostart`: the switch can't change it this run.
+    let autoConnectPinned = AutoConnectPreference().pinnedByLaunchArgument
+    private var autoConnectEnabled: Bool { connectsAutomatically }
 
     // Bonjour usually reports devices before usbmuxd does — WiFi reconnects
     // wait out this window so a cabled device is dialed over USB first. The
     // deadline closes the window for good: a remembered WiFi device that
     // appears later was brought near the Mac mid-session, which is a user
-    // action to confirm, not auto-grab.
+    // action to confirm, not auto-grab. Turning the switch on opens it again.
+    private static let wifiAutoConnectWindow: TimeInterval = 12
     private var wifiAutoConnectArmed = false
-    private let wifiAutoConnectDeadline = Date().addingTimeInterval(12)
+    private var wifiAutoConnectDeadline = Date().addingTimeInterval(wifiAutoConnectWindow)
     // Services whose Bonjour record is currently seen over the direct
     // host-to-host cable. Plugging that cable in is a deliberate act, so a
     // record newly gaining such an interface connects like a cabled iPhone
@@ -482,6 +495,19 @@ final class SenderController: ObservableObject {
                 connect(to: target)
             }
         }
+    }
+
+    /// The switch was turned on: do now what launch does. Cabled devices
+    /// connect, a Mac receiver already on its cable counts as just plugged
+    /// in, and remembered WiFi devices get a fresh window. Devices the user
+    /// disconnected stay opted out, as they do at launch. The cable goes
+    /// first, as at launch, where the WiFi window opens 2 s late: a Mac
+    /// receiver on its cable is dialed for being there, not as a WiFi device.
+    private func rearmAutoConnect() {
+        onDirectCable = []
+        connectNewlyCabled()
+        wifiAutoConnectDeadline = Date().addingTimeInterval(Self.wifiAutoConnectWindow)
+        autoConnect()
     }
 
     /// An attached, auto-connectable USB device is (about to be) dialed over
@@ -1122,6 +1148,21 @@ struct ContentView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle("Connect automatically", isOn: $controller.connectsAutomatically)
+                        .disabled(controller.autoConnectPinned)
+                    if controller.autoConnectPinned {
+                        Text("Set by the -autostart launch argument for this run.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else if !controller.connectsAutomatically {
+                        Text("Plugging in a device or finding one on WiFi no longer connects it: click Connect. Unplugging a cabled iPhone or iPad ends its session instead of moving it to WiFi. On a Mac without a screen of its own, plugging in then shows nothing.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .help("On: a device connects when you plug it in, and devices you used over WiFi reconnect when OpenDisplay starts. A device you disconnected stays off until you click Connect.")
 
                 LabeledContent("Display layout") {
                     Button("Arrange Displays…") {
