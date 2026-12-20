@@ -219,10 +219,15 @@ final class UsbmuxDeviceWatcher {
     private let queue = DispatchQueue(label: "usbmux.watcher")
     private var devices: [Int: UsbmuxDevice] = [:]
     private let onChange: ([UsbmuxDevice]) -> Void
+    // stop(): the sender role ended (this Mac became a display). The loop
+    // and the Listen connection go; nothing is reported after that.
+    private var task: Task<Void, Never>?
+    private var connection: NWConnection?
+    private var stopped = false
 
     init(onChange: @escaping ([UsbmuxDevice]) -> Void) {
         self.onChange = onChange
-        Task {
+        task = Task {
             // `Listen` only reports changes after its subscription begins.
             // Seed the watcher from usbmuxd's current inventory as well, so
             // devices already plugged in when the Mac app launches are not
@@ -230,6 +235,13 @@ final class UsbmuxDeviceWatcher {
             await loadInitiallyAttachedDevices()
             await listenLoop()
         }
+    }
+
+    func stop() {
+        stopped = true
+        task?.cancel()
+        connection?.cancel()
+        Log.info("usbmux watcher stopped")
     }
 
     private func loadInitiallyAttachedDevices() async {
@@ -250,10 +262,12 @@ final class UsbmuxDeviceWatcher {
     }
 
     private func listenLoop() async {
-        while true {
+        while !stopped {
             do {
                 let conn = try await Usbmux.open(queue: queue)
+                connection = conn
                 defer { conn.cancel() }
+                if stopped { return }
                 try await Usbmux.send(["MessageType": "Listen"], on: conn)
                 while true {
                     // First reply is the Result for Listen itself; it has no
@@ -261,6 +275,7 @@ final class UsbmuxDeviceWatcher {
                     handle(try await Usbmux.readMessage(on: conn))
                 }
             } catch {
+                if stopped { return }
                 Log.info("usbmux watcher: \(error) — retrying in 3s")
                 if !devices.isEmpty {
                     devices = [:]
@@ -301,6 +316,7 @@ final class UsbmuxDeviceWatcher {
     }
 
     private func publish() {
+        guard !stopped else { return }
         onChange(devices.values.sorted { $0.udid < $1.udid })
     }
 }

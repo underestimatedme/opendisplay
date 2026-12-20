@@ -49,6 +49,7 @@ final class AccessoryDeviceWatcher {
     private var deviceAddedIterator: io_iterator_t = 0
     private var deviceRemovedIterator: io_iterator_t = 0
     private var interfaceIterators: [io_iterator_t] = []
+    private var stopped = false
 
     init(onChange: @escaping ([UsbmuxDevice]) -> Void) {
         self.onChange = onChange
@@ -93,6 +94,24 @@ final class AccessoryDeviceWatcher {
         devicesAttached(deviceAddedIterator)
         for iterator in interfaceIterators { interfacesAttached(iterator) }
         devicesDetached(deviceRemovedIterator)
+    }
+
+    /// The sender role ended (this Mac became a display): no more USB
+    /// notifications, asks or reports. The notification port is destroyed
+    /// first, since its callbacks hold this object unretained.
+    func stop() {
+        guard !stopped else { return }
+        stopped = true
+        IONotificationPortDestroy(port)
+        for iterator in [deviceAddedIterator, deviceRemovedIterator] + interfaceIterators where iterator != 0 {
+            IOObjectRelease(iterator)
+        }
+        interfaceIterators = []
+        probes.values.forEach { $0.cancel() }
+        probes = [:]
+        pendingDetach.values.forEach { $0.cancel() }
+        pendingDetach = [:]
+        Log.info("AOA: watcher stopped")
     }
 
     private static func from(_ refcon: UnsafeMutableRawPointer?) -> AccessoryDeviceWatcher {
@@ -231,6 +250,7 @@ final class AccessoryDeviceWatcher {
     }
 
     private func publish() {
+        guard !stopped else { return }
         onChange(devices.values.sorted { $0.udid < $1.udid })
     }
 }

@@ -152,7 +152,12 @@ adapters.
 iPad is the same codebase. iPad-specific polish (Pencil, pressure) is on the
 roadmap.
 
-**Can another Mac be the display?** Yes. Install **OpenDisplay Receiver**
+**Can another Mac be the display?** Yes. In this fork, OpenDisplay itself
+does both: at the top of its panel, switch **This Mac** from *Sends its
+screen* to *Is a display* (macOS 14 or newer on both Macs; switch back the
+same way). A Mac that had OpenDisplay Receiver keeps its name and settings
+the first time it opens the one app; quit and delete the old receiver
+afterwards. On an older Mac, install **OpenDisplay Receiver**
 (a separate, small app from the same release) on the spare Mac. It only needs
 **macOS 12 Monterey** or newer, so Macs from around 2015 onward qualify even
 though the sending Mac needs macOS 14. The receiver shows up on the sending Mac

@@ -21,6 +21,8 @@ enum AppPresentation: String, CaseIterable {
 struct OpenSidecarMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var controller = SenderController.shared
+    @StateObject private var roles = RoleController.shared
+    @StateObject private var receiver = ReceiverController.shared
 
     var body: some Scene {
         MenuBarExtra(isInserted: Binding(
@@ -30,9 +32,10 @@ struct OpenSidecarMacApp: App {
             ContentView(controller: controller, updater: appDelegate.updater)
         } label: {
             // OpenDisplay's own mark, the two devices of the app icon,
-            // filled while a session runs. Template images: the menu bar
-            // tints them.
-            Image(controller.running ? "OpenDisplaySymbolFilled" : "OpenDisplaySymbol")
+            // filled while a session runs (sending) or a stream is shown
+            // (being a display). Template images: the menu bar tints them.
+            let live = roles.role == .send ? controller.running : receiver.streaming
+            Image(live ? "OpenDisplaySymbolFilled" : "OpenDisplaySymbol")
         }
         .menuBarExtraStyle(.window)
     }
@@ -51,11 +54,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Hand the updater to the control window, which is built outside the
         // SwiftUI App scene (NSHostingView), so it can offer the same button.
         MainWindow.updater = updater
-        let presentation = SenderController.shared.presentation
-        NSApp.setActivationPolicy(presentation == .dock ? .regular : .accessory)
-        if presentation != .menuBar {
+        // Starts the role this Mac runs (send or receive) and sets the
+        // activation policy.
+        RoleController.shared.launch()
+        if SenderController.shared.presentation != .menuBar {
             MainWindow.show()
         }
+    }
+
+    // Quitting while being a display: tell the sender first (RoleController).
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let waits = RoleController.shared.terminate {
+            NSApp.reply(toApplicationShouldTerminate: true)
+        }
+        return waits ? .terminateLater : .terminateNow
     }
 
     // Background/Dock modes: opening the app again (Spotlight, Finder, Dock
@@ -204,7 +216,7 @@ final class SenderController: ObservableObject {
         rawValue: UserDefaults.standard.string(forKey: "presentation") ?? "") ?? .menuBar {
         didSet {
             UserDefaults.standard.set(presentation.rawValue, forKey: "presentation")
-            NSApp.setActivationPolicy(presentation == .dock ? .regular : .accessory)
+            RoleController.shared.applyActivationPolicy()
             // Never strand the user without UI: leaving menu-bar mode opens
             // the window immediately.
             if presentation != .menuBar { MainWindow.show() }
@@ -316,7 +328,24 @@ final class SenderController: ObservableObject {
     // cable opt-out even while the record is briefly gone (receiver asleep).
     private var everOnCable: Set<String> = []
 
-    init() {
+    /// The send role is running. Nothing is browsed, watched or dialed
+    /// while it isn't (this Mac is a display, RoleController).
+    @Published private(set) var active = false
+    private var autoConnectArming: Task<Void, Never>?
+
+    /// What launch used to do: browse, watch the cables, and connect
+    /// automatically, the WiFi window opening 2 s late so the cable wins.
+    func start() {
+        guard !active else { return }
+        active = true
+        Log.info("sender role started")
+        // As at launch: the in-memory opt-outs start fresh too.
+        wifiAutoConnectArmed = false
+        wifiAutoConnectDeadline = Date().addingTimeInterval(Self.wifiAutoConnectWindow)
+        onDirectCable = []
+        cableOptOut = []
+        receiverClosedOnCable = []
+        everOnCable = []
         startBrowsing()
         usbWatcher = UsbmuxDeviceWatcher { [weak self] devices in
             self?.usbmuxDevices = devices
@@ -326,11 +355,37 @@ final class SenderController: ObservableObject {
             self?.accessoryDevices = devices
             self?.wiredDevicesChanged()
         }
-        Task { @MainActor in
+        autoConnectArming = Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
+            guard self.active, !Task.isCancelled else { return }
             self.wifiAutoConnectArmed = true
             self.autoConnect()
         }
+    }
+
+    /// Leave the send role: end every session, as quitting would, without
+    /// opting any device out of auto-connect, and stop browsing and watching.
+    func stop() {
+        guard active else { return }
+        active = false
+        autoConnectArming?.cancel()
+        autoConnectArming = nil
+        sessions.forEach { end($0) }
+        browserRestart?.cancel()
+        browserRestart = nil
+        browser?.cancel()
+        browser = nil
+        usbWatcher?.stop()
+        usbWatcher = nil
+        accessoryWatcher?.stop()
+        accessoryWatcher = nil
+        discovered = []
+        usbmuxDevices = []
+        accessoryDevices = []
+        usbDevices = []
+        lastLoggedBrowserState = ""
+        lastLoggedReceivers = nil
+        Log.info("sender role stopped")
     }
 
     private func startBrowsing() {
@@ -342,9 +397,9 @@ final class SenderController: ObservableObject {
                 self.browserStateChanged(state)
             }
         }
-        browser.browseResultsChangedHandler = { [weak self] results, _ in
+        browser.browseResultsChangedHandler = { [weak self, weak browser] results, _ in
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, let browser, self.browser === browser else { return }
                 self.discovered = Array(results)
                 self.logDiscoveredReceivers()
                 self.endSessionsWhoseServiceVanished()
@@ -379,7 +434,7 @@ final class SenderController: ObservableObject {
             browserRestart?.cancel()
             browserRestart = Task { [weak self] in
                 try? await Task.sleep(for: delay)
-                guard let self, !Task.isCancelled else { return }
+                guard let self, self.active, !Task.isCancelled else { return }
                 self.startBrowsing()
             }
             line = "WiFi discovery: failed (\(error)), restarting in \(delay.components.seconds)s"
@@ -567,6 +622,7 @@ final class SenderController: ObservableObject {
     }
 
     private func wiredDevicesChanged() {
+        guard active else { return }
         let devices = usbmuxDevices + accessoryDevices
         let detached = Set(usbDevices.map(\.udid)).subtracting(devices.map(\.udid))
         usbDevices = devices
@@ -1050,6 +1106,8 @@ final class PermissionMonitor: ObservableObject {
 
 struct ContentView: View {
     @ObservedObject var controller: SenderController
+    @ObservedObject private var roles = RoleController.shared
+    @ObservedObject private var receiver = ReceiverController.shared
     @StateObject private var permissions = PermissionMonitor()
     // Optional so the view still compiles/previews without an updater (e.g.
     // if Sparkle ever fails to start); the button just disables itself then.
@@ -1065,147 +1123,146 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("OpenDisplay")
                         .font(.title3.bold())
-                    Text("Your iPads, iPhones and Macs as extra displays")
+                    Text(roles.role == .send
+                         ? "Your iPads, iPhones and Macs as extra displays"
+                         : "This Mac as an extra display for another Mac")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                if controller.running {
+                if roles.role == .send, controller.running {
                     Button("Disconnect All") { controller.disconnectAll() }
                         .controlSize(.large)
                 }
             }
             .padding(16)
 
+            rolePicker
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
+
             Divider()
 
             // Settings
-            Form {
-                Section("Devices") {
-                    if controller.deviceEntries.isEmpty {
-                        Text("No devices found — plug one in via USB, or open the OpenDisplay app on a device on this WiFi network.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(controller.deviceEntries) { entry in
-                        if let session = controller.session(for: entry) {
-                            // Title from the entry, not the session: the
-                            // session name was snapshotted at connect time,
-                            // often before lockdown resolved the real name.
-                            SessionRow(title: entry.name, session: session,
-                                       controller: controller)
-                        } else {
-                            HStack(alignment: .firstTextBaseline) {
-                                Circle()
-                                    .fill(.secondary.opacity(0.5))
-                                    .frame(width: 9, height: 9)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(entry.name)
-                                    Text(entry.transportLabel)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                if let target = entry.preferredTarget {
-                                    Button("Connect") {
-                                        controller.connect(to: target, userInitiated: true)
+            if roles.role == .receive {
+                receiverForm
+            } else {
+                Form {
+                    Section("Devices") {
+                        if controller.deviceEntries.isEmpty {
+                            Text("No devices found — plug one in via USB, or open the OpenDisplay app on a device on this WiFi network.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        ForEach(controller.deviceEntries) { entry in
+                            if let session = controller.session(for: entry) {
+                                // Title from the entry, not the session: the
+                                // session name was snapshotted at connect time,
+                                // often before lockdown resolved the real name.
+                                SessionRow(title: entry.name, session: session,
+                                           controller: controller)
+                            } else {
+                                HStack(alignment: .firstTextBaseline) {
+                                    Circle()
+                                        .fill(.secondary.opacity(0.5))
+                                        .frame(width: 9, height: 9)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(entry.name)
+                                        Text(entry.transportLabel)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
                                     }
-                                    .controlSize(.small)
+                                    Spacer()
+                                    if let target = entry.preferredTarget {
+                                        Button("Connect") {
+                                            controller.connect(to: target, userInitiated: true)
+                                        }
+                                        .controlSize(.small)
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                Picker("Mode", selection: $controller.mode) {
-                    Text("Extend").tag(CaptureMode.extend)
-                    Text("Mirror").tag(CaptureMode.mirror)
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: controller.mode) { controller.restartAll() }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Picker("Quality", selection: $controller.quality) {
-                        ForEach(StreamQuality.allCases, id: \.self) { q in
-                            Text(q.label).tag(q)
-                        }
+                    Picker("Mode", selection: $controller.mode) {
+                        Text("Extend").tag(CaptureMode.extend)
+                        Text("Mirror").tag(CaptureMode.mirror)
                     }
-                    .onChange(of: controller.quality) { controller.restartAll() }
-                    Text(controller.quality.explanation)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                    .pickerStyle(.segmented)
+                    .onChange(of: controller.mode) { controller.restartAll() }
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Picker("Show app in", selection: $controller.presentation) {
-                        ForEach(AppPresentation.allCases, id: \.self) { p in
-                            Text(p.label).tag(p)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Picker("Quality", selection: $controller.quality) {
+                            ForEach(StreamQuality.allCases, id: \.self) { q in
+                                Text(q.label).tag(q)
+                            }
                         }
-                    }
-                    if controller.presentation == .background {
-                        Text("No menu bar or Dock icon — streaming keeps running. Open the OpenDisplay app again (Spotlight/Finder) to show this window.")
+                        .onChange(of: controller.quality) { controller.restartAll() }
+                        Text(controller.quality.explanation)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                }
 
-                LaunchAtLoginToggle()
+                    presentationPicker
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle("Connect automatically", isOn: $controller.connectsAutomatically)
-                        .disabled(controller.autoConnectPinned)
-                    if controller.autoConnectPinned {
-                        Text("Set by the -autostart launch argument for this run.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else if !controller.connectsAutomatically {
-                        Text("Plugging in a device or finding one on WiFi no longer connects it: click Connect. Unplugging a cabled iPhone or iPad ends its session instead of moving it to WiFi. On a Mac without a screen of its own, plugging in then shows nothing.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .help("On: a device connects when you plug it in, and devices you used over WiFi reconnect when OpenDisplay starts. A device you disconnected stays off until you click Connect.")
+                    LaunchAtLoginToggle()
 
-                LabeledContent("Display layout") {
-                    Button("Arrange Displays…") {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension") {
-                            NSWorkspace.shared.open(url)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle("Connect automatically", isOn: $controller.connectsAutomatically)
+                            .disabled(controller.autoConnectPinned)
+                        if controller.autoConnectPinned {
+                            Text("Set by the -autostart launch argument for this run.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else if !controller.connectsAutomatically {
+                            Text("Plugging in a device or finding one on WiFi no longer connects it: click Connect. Unplugging a cabled iPhone or iPad ends its session instead of moving it to WiFi. On a Mac without a screen of its own, plugging in then shows nothing.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
-                    .controlSize(.small)
-                }
-                .help("Opens System Settings → Displays, where you can position the extended displays relative to your Mac screen (Arrange…). Each device shows up as its own display, named after the device.")
+                    .help("On: a device connects when you plug it in, and devices you used over WiFi reconnect when OpenDisplay starts. A device you disconnected stays off until you click Connect.")
 
-                Section("Permissions") {
-                    permissionRow(
-                        "Screen Recording",
-                        granted: permissions.screenRecording,
-                        help: "Required to capture the display.",
-                        anchor: "Privacy_ScreenCapture",
-                        request: { permissions.requestScreenRecording() }
-                    )
-                    permissionRow(
-                        "Accessibility",
-                        granted: permissions.accessibility,
-                        help: "Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac.",
-                        anchor: "Privacy_Accessibility",
-                        request: { permissions.requestAccessibility() }
-                    )
-                    // macOS offers no API to query Local Network access, so
-                    // infer from discovery: a blocked browse is a definite no,
-                    // an empty one may just mean no receiver is open.
-                    permissionRow(
-                        "Local Network",
-                        granted: !controller.discovered.isEmpty,
-                        uncertain: controller.discovered.isEmpty && !controller.localNetworkDenied,
-                        help: controller.localNetworkDenied
-                            ? "Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network."
-                            : "Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there.",
-                        anchor: "Privacy_LocalNetwork"
-                    )
+                    LabeledContent("Display layout") {
+                        Button("Arrange Displays…") {
+                            if let url = URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension") {
+                                NSWorkspace.shared.open(url)
+                            }
+                        }
+                        .controlSize(.small)
+                    }
+                    .help("Opens System Settings → Displays, where you can position the extended displays relative to your Mac screen (Arrange…). Each device shows up as its own display, named after the device.")
+
+                    Section("Permissions") {
+                        permissionRow(
+                            "Screen Recording",
+                            granted: permissions.screenRecording,
+                            help: "Required to capture the display.",
+                            anchor: "Privacy_ScreenCapture",
+                            request: { permissions.requestScreenRecording() }
+                        )
+                        permissionRow(
+                            "Accessibility",
+                            granted: permissions.accessibility,
+                            help: "Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac.",
+                            anchor: "Privacy_Accessibility",
+                            request: { permissions.requestAccessibility() }
+                        )
+                        // macOS offers no API to query Local Network access, so
+                        // infer from discovery: a blocked browse is a definite no,
+                        // an empty one may just mean no receiver is open.
+                        permissionRow(
+                            "Local Network",
+                            granted: !controller.discovered.isEmpty,
+                            uncertain: controller.discovered.isEmpty && !controller.localNetworkDenied,
+                            help: controller.localNetworkDenied
+                                ? "Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network."
+                                : "Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there.",
+                            anchor: "Privacy_LocalNetwork"
+                        )
+                    }
                 }
+                .formStyle(.grouped)
             }
-            .formStyle(.grouped)
             // Scrollable + fixed panel height: MenuBarExtra windows mis-measure
             // grouped Forms (clipping on small displays), so size explicitly
             // and let the form scroll when it doesn't fit.
@@ -1215,11 +1272,9 @@ struct ContentView: View {
             // Status bar
             HStack(spacing: 8) {
                 Circle()
-                    .fill(controller.running ? .green : .secondary.opacity(0.5))
+                    .fill(statusLive ? .green : .secondary.opacity(0.5))
                     .frame(width: 9, height: 9)
-                Text(controller.running
-                     ? "\(controller.sessions.count) device\(controller.sessions.count == 1 ? "" : "s") connected"
-                     : "Idle")
+                Text(statusText)
                     .font(.callout)
                     .lineLimit(1)
                 Spacer()
@@ -1239,6 +1294,81 @@ struct ContentView: View {
             .padding(.vertical, 10)
         }
         .frame(width: 440, height: 540)
+    }
+
+    /// Send or be a display (RoleController): one role at a time.
+    private var rolePicker: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Picker("This Mac", selection: Binding(
+                get: { roles.role },
+                // Async: the switch may ask first (NSAlert), which should
+                // not run inside the control's own update.
+                set: { role in DispatchQueue.main.async { roles.requestSwitch(to: role) } })) {
+                Text("Sends its screen").tag(AppRole.send)
+                Text("Is a display").tag(AppRole.receive)
+            }
+            .pickerStyle(.segmented)
+            .disabled(roles.pinned)
+            if roles.pinned {
+                Text("Set by the -role launch argument for this run.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var presentationPicker: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Picker("Show app in", selection: $controller.presentation) {
+                ForEach(AppPresentation.allCases, id: \.self) { p in
+                    Text(p.label).tag(p)
+                }
+            }
+            if controller.presentation == .background {
+                Text("No menu bar or Dock icon — streaming keeps running. Open the OpenDisplay app again (Spotlight/Finder) to show this window.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// The receive role's settings: the old receiver app's panel, plus the
+    /// app-wide "Show app in".
+    private var receiverForm: some View {
+        Form {
+            if roles.oldReceiverRunning {
+                Section {
+                    HStack(alignment: .firstTextBaseline) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                        Text("OpenDisplay Receiver is still running. Quit it: both apps can't listen on port 9000.")
+                        Spacer()
+                        Button("Quit It") { roles.quitOldReceiver() }
+                            .controlSize(.small)
+                    }
+                }
+            }
+            ReceiverSections(controller: receiver)
+            Section {
+                presentationPicker
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var statusLive: Bool {
+        roles.role == .send ? controller.running : receiver.connected
+    }
+
+    private var statusText: String {
+        switch roles.role {
+        case .send:
+            return controller.running
+                ? "\(controller.sessions.count) device\(controller.sessions.count == 1 ? "" : "s") connected"
+                : "Idle"
+        case .receive:
+            return receiver.connected ? "Receiving from a Mac" : "Waiting for a Mac to connect"
+        }
     }
 
     @ViewBuilder

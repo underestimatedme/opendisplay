@@ -47,6 +47,15 @@ targets:
     sources:
       - Mac
       - Shared
+      # The receive role ("Is a display", fork): the receiver's files without
+      # its own app shell, plist, entitlements and asset catalog, which
+      # duplicate the sender's. The standalone receiver target below stays.
+      - path: MacReceiver
+        excludes:
+          - OpenSidecarMacReceiverApp.swift
+          - Info.plist
+          - OpenSidecarMacReceiver.entitlements
+          - Assets.xcassets
     dependencies:
       - package: Sparkle
     info:
@@ -57,7 +66,8 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSUIElement: true
-        NSLocalNetworkUsageDescription: OpenDisplay connects to your iPad or iPhone over the local network in WiFi mode.
+        NSLocalNetworkUsageDescription: OpenDisplay connects to your iPad, iPhone or another Mac over the local network, and advertises this Mac when it is a display for another Mac.
+        NSAppleEventsUsageDescription: OpenDisplay shuts this Mac down when the connected Mac asks it to, while this Mac is a display.
         NSBonjourServices: ["_opensidecar._tcp"]
         LSApplicationCategoryType: public.app-category.utilities
         # --- Sparkle auto-update (issue #52) ---
@@ -154,6 +164,7 @@ targets:
     deploymentTarget: "14.0"
     sources:
       - MacTests
+      - Mac/AppRole.swift
       - Mac/DisplayArrangement.swift
       - Mac/OriginRestore.swift
       - Mac/StreamConfiguration.swift
