@@ -1,0 +1,28 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAppleEventsUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 作为显示器时，如果连接的 Mac 发出请求，OpenDisplay 会将这台 Mac 关机。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenDisplay 通过本地网络连接你的 iPad、iPhone 或另一台 Mac；这台 Mac 作为另一台 Mac 的显示器时，也会在本地网络上广播自己。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

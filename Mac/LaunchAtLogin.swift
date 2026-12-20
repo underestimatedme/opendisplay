@@ -98,7 +98,7 @@ struct LaunchAtLoginToggle: View {
             case .none: break
             }
         } catch {
-            failure = "macOS did not accept the change: \(error.localizedDescription)"
+            failure = String(localized: "macOS did not accept the change: \(error.localizedDescription)")
             Log.info("open at login: \(action) failed: \(error)")
         }
         refresh()

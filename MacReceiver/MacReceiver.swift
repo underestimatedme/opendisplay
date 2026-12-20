@@ -4,7 +4,8 @@
 // Mac. The pipeline is the shared StreamReceiver core; this file is only the
 // AppKit shell around it: lifecycle, the video window, cursor drawing, and
 // keeping the machine awake while it serves as a screen. It ships as its own
-// app (OpenSidecarMacReceiver target, macOS 12+) so old Macs can be displays.
+// app (OpenSidecarMacReceiver target, macOS 12+) so old Macs can be displays,
+// and in this fork also as the main app's receive role (RoleController).
 //
 // This Mac's own mouse over the video drives the sender's pointer there
 // (#147, PROTOCOL.md 6.9); its keyboard is not forwarded yet.
@@ -32,8 +33,12 @@ final class ReceiverController: ObservableObject {
     @Published private(set) var sharedInputNeedsPermission = false
 
     var active: Bool { receiver != nil }
+    /// The video window is up: the one app shows a Dock icon meanwhile.
+    @Published private(set) var videoWindowShown = false
 
-    private var window: NSWindow?
+    private var window: NSWindow? {
+        didSet { if (window != nil) != videoWindowShown { videoWindowShown = window != nil } }
+    }
     private var cancellables = Set<AnyCancellable>()
     private var sleepActivity: NSObjectProtocol?
     private var screenObserver: NSObjectProtocol?
@@ -856,8 +861,8 @@ private final class KeyHintView: NSView {
 
     func show(_ hint: KeyCapture.Hint, in host: NSView) {
         label.stringValue = switch hint {
-        case .typingThere: "Typing goes to the other Mac  ·  ⌘⇧⎋ to type on this Mac"
-        case .typingHere: "Typing stays on this Mac  ·  ⌘⇧⎋ to type on the other Mac"
+        case .typingThere: String(localized: "Typing goes to the other Mac  ·  ⌘⇧⎋ to type on this Mac")
+        case .typingHere: String(localized: "Typing stays on this Mac  ·  ⌘⇧⎋ to type on the other Mac")
         }
         if superview !== host { host.addSubview(self) }   // last: above the video and HUD
         let text = label.fittingSize

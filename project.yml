@@ -1,6 +1,9 @@
 name: OpenSidecar
 options:
   createIntermediateGroups: true
+  # Strings are written in English; Mac/Localizable.xcstrings carries the
+  # Simplified Chinese (fork).
+  developmentLanguage: en
 # Swift Package Manager dependencies. Sparkle powers the macOS app's
 # out-of-store auto-update (issue #52); it's an embedded open-source
 # framework + CLI tooling, not a hosted service — the appcast feed and the
@@ -47,6 +50,15 @@ targets:
     sources:
       - Mac
       - Shared
+      # The receive role ("Is a display", fork): the receiver's files without
+      # its own app shell, plist, entitlements and asset catalog, which
+      # duplicate the sender's. The standalone receiver target below stays.
+      - path: MacReceiver
+        excludes:
+          - OpenSidecarMacReceiverApp.swift
+          - Info.plist
+          - OpenSidecarMacReceiver.entitlements
+          - Assets.xcassets
     dependencies:
       - package: Sparkle
     info:
@@ -57,7 +69,8 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSUIElement: true
-        NSLocalNetworkUsageDescription: OpenDisplay connects to your iPad or iPhone over the local network in WiFi mode.
+        NSLocalNetworkUsageDescription: OpenDisplay connects to your iPad, iPhone or another Mac over the local network, and advertises this Mac when it is a display for another Mac.
+        NSAppleEventsUsageDescription: OpenDisplay shuts this Mac down when the connected Mac asks it to, while this Mac is a display.
         NSBonjourServices: ["_opensidecar._tcp"]
         LSApplicationCategoryType: public.app-category.utilities
         # --- Sparkle auto-update (issue #52) ---
@@ -81,6 +94,10 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_ENTITLEMENTS: Mac/OpenSidecarMac.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # String Catalogs (Mac/Localizable.xcstrings, Mac/InfoPlist.xcstrings):
+        # the compiler lists every localizable string for `xcstringstool sync`.
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
       configs:
         # Local dev builds get their own identity: TCC keys permission
         # grants by bundle ID + code signature, so a Debug build sharing
@@ -114,6 +131,8 @@ targets:
       - Mac/BackgroundCursor.swift
       - Mac/CheckForUpdatesView.swift
       - Mac/LaunchAtLogin.swift
+      # ReceiverPanel shows status lines through it (English in this app).
+      - Mac/StatusText.swift
     dependencies:
       - package: Sparkle
     info:
@@ -154,6 +173,9 @@ targets:
     deploymentTarget: "14.0"
     sources:
       - MacTests
+      - Mac/AppRole.swift
+      - Mac/AppLanguage.swift
+      - Mac/StatusText.swift
       - Mac/DisplayArrangement.swift
       - Mac/OriginRestore.swift
       - Mac/StreamConfiguration.swift

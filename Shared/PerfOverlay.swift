@@ -114,7 +114,7 @@ struct PerfOverlay: View {
                        good: 25, warn: 50, reference: 16.7))
     }
 
-    private func metric(_ label: String, _ value: String) -> some View {
+    private func metric(_ label: LocalizedStringKey, _ value: String) -> some View {
         VStack(spacing: 1) {
             Text(value)
                 .font(.system(size: 13, weight: .semibold, design: .monospaced))
@@ -125,7 +125,7 @@ struct PerfOverlay: View {
         }
     }
 
-    private func graph(_ label: String, _ content: BarGraph) -> some View {
+    private func graph(_ label: LocalizedStringKey, _ content: BarGraph) -> some View {
         VStack(spacing: 2) {
             content.frame(width: 220, height: 38)
             Text(label)
