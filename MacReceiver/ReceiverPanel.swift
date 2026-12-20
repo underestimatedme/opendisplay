@@ -126,10 +126,10 @@ struct ReceiverSections: View {
 /// One "How to connect" row. The icons share one column width, so the
 /// texts start at the same place whatever each icon measures.
 private struct ConnectStep<Icon: View>: View {
-    let text: String
+    let text: LocalizedStringKey
     let icon: Icon
 
-    init(_ text: String, @ViewBuilder icon: () -> Icon) {
+    init(_ text: LocalizedStringKey, @ViewBuilder icon: () -> Icon) {
         self.text = text
         self.icon = icon()
     }
@@ -147,9 +147,9 @@ private struct ConnectStep<Icon: View>: View {
 /// Left alone, the grouped form centers a footer by its width, so a long
 /// one began at the section's edge and a shorter one somewhere inside it.
 private struct SectionFooter: View {
-    let text: String
+    let text: LocalizedStringKey
 
-    init(_ text: String) { self.text = text }
+    init(_ text: LocalizedStringKey) { self.text = text }
 
     var body: some View {
         Text(text)
@@ -174,8 +174,13 @@ private struct ReceiverStatusSection: View {
                     Text(receiver.connected ? "Connected" : "Waiting for a computer…")
                     // The port matters on a Mac (firewall prompts), so the
                     // idle caption names it instead of repeating the status.
-                    Text(receiver.connected || receiver.status != "Ready to connect"
-                         ? receiver.status : "Listening on port 9000")
+                    Group {
+                        if receiver.connected || receiver.status != "Ready to connect" {
+                            Text(verbatim: StatusText.display(receiver.status))
+                        } else {
+                            Text("Listening on port 9000")
+                        }
+                    }
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

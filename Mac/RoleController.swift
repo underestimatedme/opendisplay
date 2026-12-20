@@ -121,20 +121,20 @@ final class RoleController: ObservableObject {
         case .send:
             let names = SenderController.shared.sessions.map(\.name)
             guard !names.isEmpty else { return nil }
-            return "This ends the stream to \(ListFormatter.localizedString(byJoining: names))."
+            return String(localized: "This ends the stream to \(ListFormatter.localizedString(byJoining: names)).")
         case .receive:
             guard ReceiverController.shared.connected else { return nil }
-            return "This disconnects the Mac that is using this one as a display."
+            return String(localized: "This disconnects the Mac that is using this one as a display.")
         }
     }
 
     private func confirmSwitch(to newRole: AppRole, ending lost: String) -> Bool {
         let alert = NSAlert()
         alert.messageText = newRole == .receive
-            ? "Make this Mac a display?" : "Send this Mac's screen?"
+            ? String(localized: "Make this Mac a display?") : String(localized: "Send this Mac's screen?")
         alert.informativeText = lost
-        alert.addButton(withTitle: "Switch")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Switch"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         NSApp.activate(ignoringOtherApps: true)
         return alert.runModal() == .alertFirstButtonReturn
     }

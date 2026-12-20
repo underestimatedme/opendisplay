@@ -10,9 +10,9 @@ enum AppPresentation: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .menuBar: return "Menu bar"
-        case .dock: return "Dock"
-        case .background: return "Background only"
+        case .menuBar: return String(localized: "Menu bar")
+        case .dock: return String(localized: "Dock")
+        case .background: return String(localized: "Background only")
         }
     }
 }
@@ -23,6 +23,12 @@ struct OpenSidecarMacApp: App {
     @StateObject private var controller = SenderController.shared
     @StateObject private var roles = RoleController.shared
     @StateObject private var receiver = ReceiverController.shared
+
+    init() {
+        // Chinese unless the user picked otherwise (fork): before anything
+        // looks up a localized string, or this run would miss it.
+        AppLanguage.applyAtLaunch()
+    }
 
     var body: some Scene {
         MenuBarExtra(isInserted: Binding(
@@ -54,6 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Hand the updater to the control window, which is built outside the
         // SwiftUI App scene (NSHostingView), so it can offer the same button.
         MainWindow.updater = updater
+        Log.info("UI language: \(Bundle.main.preferredLocalizations.first ?? "?")"
+            + " (setting: \(AppLanguage.launched.rawValue))")
         // Starts the role this Mac runs (send or receive) and sets the
         // activation policy.
         RoleController.shared.launch()
@@ -1109,6 +1117,7 @@ struct ContentView: View {
     @ObservedObject private var roles = RoleController.shared
     @ObservedObject private var receiver = ReceiverController.shared
     @StateObject private var permissions = PermissionMonitor()
+    @AppStorage(AppLanguage.key) private var languageChoice = AppLanguage.chinese.rawValue
     // Optional so the view still compiles/previews without an updater (e.g.
     // if Sparkle ever fails to start); the button just disables itself then.
     let updater: SPUStandardUpdaterController?
@@ -1205,6 +1214,8 @@ struct ContentView: View {
 
                     presentationPicker
 
+                    languagePicker
+
                     LaunchAtLoginToggle()
 
                     VStack(alignment: .leading, spacing: 4) {
@@ -1234,16 +1245,16 @@ struct ContentView: View {
 
                     Section("Permissions") {
                         permissionRow(
-                            "Screen Recording",
+                            String(localized: "Screen Recording"),
                             granted: permissions.screenRecording,
-                            help: "Required to capture the display.",
+                            help: String(localized: "Required to capture the display."),
                             anchor: "Privacy_ScreenCapture",
                             request: { permissions.requestScreenRecording() }
                         )
                         permissionRow(
-                            "Accessibility",
+                            String(localized: "Accessibility"),
                             granted: permissions.accessibility,
-                            help: "Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac.",
+                            help: String(localized: "Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac."),
                             anchor: "Privacy_Accessibility",
                             request: { permissions.requestAccessibility() }
                         )
@@ -1251,12 +1262,12 @@ struct ContentView: View {
                         // infer from discovery: a blocked browse is a definite no,
                         // an empty one may just mean no receiver is open.
                         permissionRow(
-                            "Local Network",
+                            String(localized: "Local Network"),
                             granted: !controller.discovered.isEmpty,
                             uncertain: controller.discovered.isEmpty && !controller.localNetworkDenied,
                             help: controller.localNetworkDenied
-                                ? "Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network."
-                                : "Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there.",
+                                ? String(localized: "Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network.")
+                                : String(localized: "Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there."),
                             anchor: "Privacy_LocalNetwork"
                         )
                     }
@@ -1332,6 +1343,28 @@ struct ContentView: View {
         }
     }
 
+    /// Simplified Chinese by default (fork); the language names are shown in
+    /// their own language. Applied at launch, so a change asks for a reopen.
+    private var languagePicker: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Picker("Language", selection: $languageChoice) {
+                Text(verbatim: "简体中文").tag(AppLanguage.chinese.rawValue)
+                Text(verbatim: "English").tag(AppLanguage.english.rawValue)
+                Text("Follow System").tag(AppLanguage.system.rawValue)
+            }
+            if languageChoice != AppLanguage.launched.rawValue {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Takes effect after OpenDisplay reopens.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Reopen Now") { AppRelaunch.now() }
+                        .controlSize(.small)
+                }
+            }
+        }
+    }
+
     /// The receive role's settings: the old receiver app's panel, plus the
     /// app-wide "Show app in".
     private var receiverForm: some View {
@@ -1351,6 +1384,7 @@ struct ContentView: View {
             ReceiverSections(controller: receiver)
             Section {
                 presentationPicker
+                languagePicker
             }
         }
         .formStyle(.grouped)
@@ -1363,11 +1397,13 @@ struct ContentView: View {
     private var statusText: String {
         switch roles.role {
         case .send:
-            return controller.running
-                ? "\(controller.sessions.count) device\(controller.sessions.count == 1 ? "" : "s") connected"
-                : "Idle"
+            guard controller.running else { return String(localized: "Idle") }
+            let count = controller.sessions.count
+            return count == 1 ? String(localized: "1 device connected")
+                              : String(localized: "\(count) devices connected")
         case .receive:
-            return receiver.connected ? "Receiving from a Mac" : "Waiting for a Mac to connect"
+            return receiver.connected ? String(localized: "Receiving from a Mac")
+                                      : String(localized: "Waiting for a Mac to connect")
         }
     }
 
@@ -1430,7 +1466,9 @@ struct SessionRow: View {
                 .frame(width: 9, height: 9)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                Text("\(session.transportLabel) · \(session.status)")
+                // Status lines arrive in English (the log keeps them so);
+                // the panel shows them in the UI language.
+                Text(verbatim: "\(StatusText.transport(session.transportLabel)) · \(StatusText.display(session.status))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
@@ -1509,7 +1547,8 @@ struct DisplaySizePicker: View {
     private func caption(for outcome: DisplaySizeOutcome) -> String {
         let sameAsDefault = outcome.choice != .default
             && outcome.desktop == session.displaySizeOutcomes.first(where: { $0.choice == .default })?.desktop
-        return outcome.caption + (sameAsDefault ? " (same as Default)" : "")
+        return sameAsDefault
+            ? String(localized: "\(outcome.caption) (same as Default)") : outcome.caption
     }
 }
 

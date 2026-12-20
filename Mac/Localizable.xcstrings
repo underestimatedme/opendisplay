@@ -1,0 +1,1352 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ (same as Default)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（与“默认”相同）"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "shouldTranslate" : false
+    },
+    "%lld devices connected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接 %lld 台设备"
+          }
+        }
+      }
+    },
+    "%lld×%lld @ %lld fps" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld×%lld @ %lld fps"
+          }
+        }
+      }
+    },
+    "1 device connected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接 1 台设备"
+          }
+        }
+      }
+    },
+    "Accessibility" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助功能"
+          }
+        }
+      }
+    },
+    "Also over WiFi (not encrypted)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WiFi 下也发送（不加密）"
+          }
+        }
+      }
+    },
+    "Apps on it with unsaved changes can still stop the shutdown." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那台设备上有未存储更改的 App 仍可能阻止关机。"
+          }
+        }
+      }
+    },
+    "Arrange Displays…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排列显示器…"
+          }
+        }
+      }
+    },
+    "Ask macOS for this permission. If the system dialog was already dismissed once, this registers the app under %@ in System Settings — flip the toggle there." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向 macOS 申请这项权限。如果之前已经关掉过系统弹窗，这会把 App 登记到系统设置的「%@」里，在那里打开开关即可。"
+          }
+        }
+      }
+    },
+    "Ask macOS for this permission. If the system dialog was already dismissed once, this registers the app under Accessibility in System Settings; flip the toggle there." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向 macOS 申请这项权限。如果之前已经关掉过系统弹窗，这会把 App 登记到系统设置的「辅助功能」里，在那里打开开关即可。"
+          }
+        }
+      }
+    },
+    "Background only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅后台"
+          }
+        }
+      }
+    },
+    "Balanced" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均衡"
+          }
+        }
+      }
+    },
+    "Be a display again after a restart without opening the app. With automatic login on in Users & Groups, that is at power-on." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重启后不用打开 App 就能再次作为显示器。如果在「用户与群组」里打开了自动登录，开机即可使用。"
+          }
+        }
+      }
+    },
+    "Best" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最佳"
+          }
+        }
+      }
+    },
+    "Bring the video window back if you closed it — the stream keeps running either way." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关掉视频窗口后可以用它找回来。无论窗口是否打开，串流都会继续。"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查更新…"
+          }
+        }
+      }
+    },
+    "Connect" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接"
+          }
+        }
+      }
+    },
+    "Connect automatically" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动连接"
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接"
+          }
+        }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
+          }
+        }
+      }
+    },
+    "Devices" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备"
+          }
+        }
+      }
+    },
+    "Disconnect" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断开"
+          }
+        }
+      }
+    },
+    "Disconnect All" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部断开"
+          }
+        }
+      }
+    },
+    "Display layout" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示器排列"
+          }
+        }
+      }
+    },
+    "Display size" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示尺寸"
+          }
+        }
+      }
+    },
+    "Display size of %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的显示尺寸"
+          }
+        }
+      }
+    },
+    "Dock" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "程序坞"
+          }
+        }
+      }
+    },
+    "Extend" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扩展"
+          }
+        }
+      }
+    },
+    "FPS" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帧率"
+          }
+        }
+      }
+    },
+    "FPS, bitrate, frame timing, and latency graphs at the bottom of the video window while streaming — the same HUD the iPhone app has." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "串流时在视频窗口底部显示帧率、码率、帧间隔和延迟图表，和 iPhone App 的性能面板一样。"
+          }
+        }
+      }
+    },
+    "Fast" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速"
+          }
+        }
+      }
+    },
+    "Follow System" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
+    "Grant…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授权…"
+          }
+        }
+      }
+    },
+    "Highest safe detail for this sender and display." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台发送端和显示器上能稳定达到的最高清晰度。"
+          }
+        }
+      }
+    },
+    "How this Mac appears in the other Mac's Devices list." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 在另一台 Mac 的设备列表里显示的名字。"
+          }
+        }
+      }
+    },
+    "How to connect" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何连接"
+          }
+        }
+      }
+    },
+    "Idle" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空闲"
+          }
+        }
+      }
+    },
+    "Install and open OpenDisplay on the device whose screen you want to extend." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在要扩展屏幕的设备上安装并打开 OpenDisplay。"
+          }
+        }
+      }
+    },
+    "Is a display" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作为显示器"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        }
+      }
+    },
+    "Larger Text" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较大字体"
+          }
+        }
+      }
+    },
+    "Listening on port 9000" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在监听端口 9000"
+          }
+        }
+      }
+    },
+    "Local Network" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地网络"
+          }
+        }
+      }
+    },
+    "Logs" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日志"
+          }
+        }
+      }
+    },
+    "Looks like %@ × %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看起来像 %@ × %@"
+          }
+        }
+      }
+    },
+    "Lower capture resolution for less latency and bandwidth." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降低采集分辨率，减少延迟和带宽。"
+          }
+        }
+      }
+    },
+    "Lowest latency and bandwidth, with a softer image. Good for WiFi." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延迟和带宽最低，画面稍软，适合 WiFi。"
+          }
+        }
+      }
+    },
+    "Mac cap" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 采集"
+          }
+        }
+      }
+    },
+    "Make this Mac a display?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要把这台 Mac 作为显示器吗？"
+          }
+        }
+      }
+    },
+    "Mbit/s" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mbit/s"
+          }
+        }
+      }
+    },
+    "Menu bar" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏"
+          }
+        }
+      }
+    },
+    "Mirror" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "镜像"
+          }
+        }
+      }
+    },
+    "Mode" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模式"
+          }
+        }
+      }
+    },
+    "More Space" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多空间"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称"
+          }
+        }
+      }
+    },
+    "Native (1x)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生（1x）"
+          }
+        }
+      }
+    },
+    "No devices found — plug one in via USB, or open the OpenDisplay app on a device on this WiFi network." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有找到设备。用 USB 插上一台，或在同一 WiFi 网络的设备上打开 OpenDisplay。"
+          }
+        }
+      }
+    },
+    "No menu bar or Dock icon — streaming keeps running. Open the OpenDisplay app again (Spotlight/Finder) to show this window." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏和程序坞都没有图标，串流照常进行。再次打开 OpenDisplay（用聚焦搜索或访达）即可显示这个窗口。"
+          }
+        }
+      }
+    },
+    "Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 没有允许 OpenDisplay 访问本地网络，所以 WiFi 模式找不到设备。请在「隐私与安全性 → 本地网络」里允许 OpenDisplay。"
+          }
+        }
+      }
+    },
+    "On: a device connects when you plug it in, and devices you used over WiFi reconnect when OpenDisplay starts. A device you disconnected stays off until you click Connect." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开时：插上设备就会连接，用 WiFi 连过的设备会在 OpenDisplay 启动时重新连接。你断开过的设备会保持断开，直到你点「连接」。"
+          }
+        }
+      }
+    },
+    "Open Login Items" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开登录项"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开设置"
+          }
+        }
+      }
+    },
+    "Open at login" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时打开"
+          }
+        }
+      }
+    },
+    "OpenDisplay" : {
+      "shouldTranslate" : false
+    },
+    "OpenDisplay Receiver is still running. Quit it: both apps can't listen on port 9000." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenDisplay Receiver 还在运行，请退出它：两个 App 不能同时监听端口 9000。"
+          }
+        }
+      }
+    },
+    "Opens System Settings → Displays, where you can position the extended displays relative to your Mac screen (Arrange…). Each device shows up as its own display, named after the device." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开「系统设置 → 显示器」，可以调整扩展显示器相对于 Mac 屏幕的位置（排列…）。每台设备都显示为一台单独的显示器，以设备名命名。"
+          }
+        }
+      }
+    },
+    "Performance overlay" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性能面板"
+          }
+        }
+      }
+    },
+    "Permissions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "权限"
+          }
+        }
+      }
+    },
+    "Plugging in a device or finding one on WiFi no longer connects it: click Connect. Unplugging a cabled iPhone or iPad ends its session instead of moving it to WiFi. On a Mac without a screen of its own, plugging in then shows nothing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插上设备或在 WiFi 上找到设备时不再自动连接，需要点「连接」。拔掉用线连接的 iPhone 或 iPad 会结束会话，而不是转到 WiFi。在没有自带屏幕的 Mac 上，插上设备后将什么都不显示。"
+          }
+        }
+      }
+    },
+    "Point, click, right-click, drag and scroll on the other Mac's display with this Mac's own trackpad or mouse. With an older OpenDisplay on the other Mac, only clicks, drags and scrolling work. While the video window is in front and the pointer is over it (anywhere in full screen), this Mac's keys type on the other Mac, shortcuts included; Command-Shift-Escape pauses and resumes that. Keystrokes are sent unencrypted, so they go over a direct cable only unless you allow WiFi; anyone on the same network could read what you type, passwords included." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用这台 Mac 自己的触控板或鼠标，在另一台 Mac 的显示器上指向、点按、右键点按、拖移和滚动。如果另一台 Mac 上的 OpenDisplay 版本较旧，只支持点按、拖移和滚动。视频窗口在最前面且指针在窗口上时（全屏时任何位置都算），这台 Mac 的键盘输入会发到另一台 Mac，包括快捷键；按 Command-Shift-Esc 可以暂停和恢复。按键不加密发送，所以默认只走直连线缆，除非你允许 WiFi；同一网络上的人可能读到你输入的内容，包括密码。"
+          }
+        }
+      }
+    },
+    "Quality" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画质"
+          }
+        }
+      }
+    },
+    "Quit" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
+          }
+        }
+      }
+    },
+    "Quit It" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出它"
+          }
+        }
+      }
+    },
+    "Receiving from a Mac" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在接收来自 Mac 的画面"
+          }
+        }
+      }
+    },
+    "Reopen Now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即重新打开"
+          }
+        }
+      }
+    },
+    "Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WiFi 模式需要这项权限。如果设备列表里没有出现设备，请在这台 Mac 和设备上都到「隐私与安全性 → 本地网络」里允许 OpenDisplay，并让设备上的 OpenDisplay 保持打开。"
+          }
+        }
+      }
+    },
+    "Required for the other Mac's mouse and keyboard to work here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要在这里使用另一台 Mac 的鼠标和键盘，需要这项权限。"
+          }
+        }
+      }
+    },
+    "Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备上的触控输入，以及把这台 Mac 的鼠标和键盘共享给接收端 Mac，都需要这项权限。"
+          }
+        }
+      }
+    },
+    "Required to capture the display." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "采集屏幕画面需要这项权限。"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        }
+      }
+    },
+    "Reveal the OpenDisplay log files in Finder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示 OpenDisplay 的日志文件"
+          }
+        }
+      }
+    },
+    "Screen Recording" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕录制"
+          }
+        }
+      }
+    },
+    "Send this Mac's screen?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要发送这台 Mac 的屏幕吗？"
+          }
+        }
+      }
+    },
+    "Sends its screen" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送屏幕"
+          }
+        }
+      }
+    },
+    "Set by the -autostart launch argument for this run." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次运行由启动参数 -autostart 决定。"
+          }
+        }
+      }
+    },
+    "Set by the -role launch argument for this run." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次运行由启动参数 -role 决定。"
+          }
+        }
+      }
+    },
+    "Shared mouse and keyboard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享鼠标和键盘"
+          }
+        }
+      }
+    },
+    "Show Window" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示窗口"
+          }
+        }
+      }
+    },
+    "Show app in" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 显示位置"
+          }
+        }
+      }
+    },
+    "Shut Down" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关机"
+          }
+        }
+      }
+    },
+    "Shut down %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 %@ 关机"
+          }
+        }
+      }
+    },
+    "Shut down %@ now?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要立即将 %@ 关机吗？"
+          }
+        }
+      }
+    },
+    "Start this connection over" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新开始这个连接"
+          }
+        }
+      }
+    },
+    "Stream" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "串流"
+          }
+        }
+      }
+    },
+    "Switch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换"
+          }
+        }
+      }
+    },
+    "Switched off in System Settings. Allow %@ under Login Items for it to open at login." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在系统设置中关闭。请在「登录项」里允许 %@，才能在登录时打开。"
+          }
+        }
+      }
+    },
+    "Takes effect after OpenDisplay reopens." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开 OpenDisplay 后生效。"
+          }
+        }
+      }
+    },
+    "The stream opens in a window here — use the green traffic light for full screen." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面会在这里的一个窗口中打开，点绿色按钮可以全屏。"
+          }
+        }
+      }
+    },
+    "This Mac" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac"
+          }
+        }
+      }
+    },
+    "This Mac as a display" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 作为显示器"
+          }
+        }
+      }
+    },
+    "This Mac as an extra display for another Mac" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把这台 Mac 作为另一台 Mac 的扩展显示器"
+          }
+        }
+      }
+    },
+    "This disconnects the Mac that is using this one as a display." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在把这台 Mac 当显示器用的那台 Mac 会被断开。"
+          }
+        }
+      }
+    },
+    "This ends the stream to %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会结束发送到 %@ 的串流。"
+          }
+        }
+      }
+    },
+    "Turn Off" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "Turn off Shared mouse and keyboard?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要关闭共享鼠标和键盘吗？"
+          }
+        }
+      }
+    },
+    "Typing goes to the other Mac  ·  ⌘⇧⎋ to type on this Mac" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘输入发往另一台 Mac  ·  按 ⌘⇧⎋ 改回在这台 Mac 上输入"
+          }
+        }
+      }
+    },
+    "Typing stays on this Mac  ·  ⌘⇧⎋ to type on the other Mac" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘输入留在这台 Mac  ·  按 ⌘⇧⎋ 改为在另一台 Mac 上输入"
+          }
+        }
+      }
+    },
+    "Use this Mac with the other Mac's mouse and keyboard: push the pointer against an edge of the OpenDisplay window for a moment, the top edge in full screen. Works over a direct cable between the two Macs. Control-Option-Command-Escape on the other Mac takes them back." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用另一台 Mac 的鼠标和键盘操作这台 Mac：把指针抵在 OpenDisplay 窗口的边缘停一下，全屏时是顶部边缘。需要两台 Mac 之间用线缆直连。在另一台 Mac 上按 Control-Option-Command-Esc 可以收回。"
+          }
+        }
+      }
+    },
+    "Use this Mac's keyboard on the stream" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在画面上使用这台 Mac 的键盘"
+          }
+        }
+      }
+    },
+    "Use this Mac's mouse on the stream" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在画面上使用这台 Mac 的鼠标"
+          }
+        }
+      }
+    },
+    "Waiting for a Mac to connect" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待 Mac 连接"
+          }
+        }
+      }
+    },
+    "Waiting for a computer…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待电脑连接…"
+          }
+        }
+      }
+    },
+    "With both on the same network, this Mac appears in its Devices list — click Connect there." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两台设备在同一网络时，这台 Mac 会出现在它的设备列表里，在那里点「连接」。"
+          }
+        }
+      }
+    },
+    "You are using the other Mac's mouse and keyboard right now. With this off they stop working here, and turning it on again takes a mouse or keyboard connected to this Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你现在正在使用另一台 Mac 的鼠标和键盘。关闭后它们在这里就不能用了，要再次打开需要接在这台 Mac 上的鼠标或键盘。"
+          }
+        }
+      }
+    },
+    "Your iPads, iPhones and Macs as extra displays" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把 iPad、iPhone 和 Mac 用作扩展显示器"
+          }
+        }
+      }
+    },
+    "cursor lost" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光标丢失"
+          }
+        }
+      }
+    },
+    "cursor/s" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光标/秒"
+          }
+        }
+      }
+    },
+    "decode" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解码"
+          }
+        }
+      }
+    },
+    "encode" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编码"
+          }
+        }
+      }
+    },
+    "enc↓" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编码↓"
+          }
+        }
+      }
+    },
+    "flushes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空"
+          }
+        }
+      }
+    },
+    "frame interval ms (line = 60 fps)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帧间隔 ms（线 = 60 fps）"
+          }
+        }
+      }
+    },
+    "hitches" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡顿"
+          }
+        }
+      }
+    },
+    "input" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入"
+          }
+        }
+      }
+    },
+    "latency" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延迟"
+          }
+        }
+      }
+    },
+    "latency ms (cap→display)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延迟 ms（采集→显示）"
+          }
+        }
+      }
+    },
+    "macOS did not accept the change: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 没有接受这个更改：%@"
+          }
+        }
+      }
+    },
+    "net↓" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络↓"
+          }
+        }
+      }
+    },
+    "p95" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p95"
+          }
+        }
+      }
+    },
+    "photon" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上屏"
+          }
+        }
+      }
+    },
+    "queue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "队列"
+          }
+        }
+      }
+    },
+    "res" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分辨率"
+          }
+        }
+      }
+    },
+    "rtt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "往返"
+          }
+        }
+      }
+    },
+    "stalls" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停顿"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

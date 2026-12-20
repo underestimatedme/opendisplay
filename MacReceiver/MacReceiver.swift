@@ -861,8 +861,8 @@ private final class KeyHintView: NSView {
 
     func show(_ hint: KeyCapture.Hint, in host: NSView) {
         label.stringValue = switch hint {
-        case .typingThere: "Typing goes to the other Mac  ·  ⌘⇧⎋ to type on this Mac"
-        case .typingHere: "Typing stays on this Mac  ·  ⌘⇧⎋ to type on the other Mac"
+        case .typingThere: String(localized: "Typing goes to the other Mac  ·  ⌘⇧⎋ to type on this Mac")
+        case .typingHere: String(localized: "Typing stays on this Mac  ·  ⌘⇧⎋ to type on the other Mac")
         }
         if superview !== host { host.addSubview(self) }   // last: above the video and HUD
         let text = label.fittingSize
